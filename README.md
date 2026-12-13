@@ -1,40 +1,40 @@
 # M5StickC-RC7150
 
-Minimal, open-source firmware for the **M5Stack M5StickC Plus SE**, implementing
-the Philips RC7150 Dealer Service Tool's **ALIGN** function over infrared.
+Minimal, open-source firmware for the **M5Stack M5StickC Plus, Plus SE, Plus2
+and StickS3**, implementing the Philips RC7150 Dealer Service Tool's **ALIGN**
+function over infrared.
 
-Just aim at the TV and press the A button to open SAM.
+Just aim at the TV and press the A button to open Service Alignment Mode (SAM).
 
 <img src="docs/rc7150.jpg" width="200" alt="M5StickC Plus SE showing ALIGN ready to send with Button A">
 
 ## Compatibility
-TODO: UPDATE after compatiblity is improved
 
-| Model | Current firmware |
+All four supported models have a 135 × 240 display.
+
+| Model | Firmware |
 | --- | --- |
-| [M5StickC Plus SE](https://docs.m5stack.com/en/core/StickC-Plus_SE) | Supported build target. |
-| [M5StickC Plus](https://docs.m5stack.com/en/core/StickC-Plus) | Likely compatible (untested). The display and pin assignments match the Plus SE. |
-| [M5StickC](https://docs.m5stack.com/en/core/StickC) | Same IR pin, but the 80 × 160 screen needs a smaller layout. |
-| [M5StickC Plus2](https://docs.m5stack.com/en/core/StickC-Plus2) | Needs firmware changes. IR and the status LED share GPIO19. |
-| [M5StickS3](https://docs.m5stack.com/en/core/StickS3) | Needs an ESP32-S3 build with IR on GPIO46. |
-| [Original M5Stick](https://docs.m5stack.com/en/core/M5Stick) | Unsupported. Uses a 64 × 128 OLED. |
-| M5StickV, M5StickT and M5StickT2 | Unsupported camera models. |
+| [M5StickC Plus](https://docs.m5stack.com/en/core/StickC-Plus), [Plus SE](https://docs.m5stack.com/en/core/StickC-Plus_SE) and [Plus2](https://docs.m5stack.com/en/core/StickC-Plus2) | ESP32 |
+| [StickS3](https://docs.m5stack.com/en/core/StickS3) | ESP32-S3 |
+
+**StickS3 power** — The IR transmitter shares its 5 V supply with Grove and
+HAT. Use USB or the battery and leave the Grove and HAT EXT_5V outputs
+disconnected from external power. See [M5Stack’s power notes](https://docs.m5stack.com/en/core/StickS3).
 
 ## Installation
 
-The web installer will be available after the first stable release.
-Use desktop Chrome or Edge and connect the **M5StickC Plus SE** with a USB
-data cable. Flashing replaces the installed firmware and may erase settings.
+The web installers use the latest stable release. Support for additional
+models will be available once this version is released.
 
-[![Install with ESP Launchpad](https://img.shields.io/badge/Install_firmware-ESP_Launchpad-E7352C?style=for-the-badge&logo=espressif)](https://espressif.github.io/esp-launchpad/minimal-launchpad/?flashConfigURL=https://nmur.github.io/M5StickC-RC7150/config.toml)
+Connect your device with a USB data cable. In desktop Chrome or Edge, choose
+the installer for your model and select its serial port. Flashing replaces the
+installed firmware and may erase settings.
 
-Select the board's serial port and follow the prompts. 
+[![Install for M5StickC Plus, Plus SE or Plus2](https://img.shields.io/badge/Install-M5StickC_Plus_series-E7352C?style=for-the-badge&logo=espressif)](https://espressif.github.io/esp-launchpad/minimal-launchpad/?flashConfigURL=https://nmur.github.io/M5StickC-RC7150/config.toml)
+[![Install for StickS3](https://img.shields.io/badge/Install-StickS3-E7352C?style=for-the-badge&logo=espressif)](https://espressif.github.io/esp-launchpad/minimal-launchpad/?flashConfigURL=https://nmur.github.io/M5StickC-RC7150/config-esp32s3.toml)
 
-## Building locally
-
-With Python 3.11 and PlatformIO Core 6.2.0 in the same environment, run
-`python -m scripts.package_firmware` to build and verify a local `dev`
-image under `.pio/release/`.
+To enter download mode on StickS3, hold the power button while connected to
+USB and release it when the green LED blinks.
 
 ## Acknowledgements
 
