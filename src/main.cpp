@@ -9,6 +9,10 @@
 #define NO_LED_SEND_FEEDBACK_CODE
 #include <IRremote.hpp>
 
+#ifndef FIRMWARE_VERSION
+#define FIRMWARE_VERSION "dev"
+#endif
+
 namespace {
 constexpr uint8_t kTxLedPin = 10;  // Active-low red status LED.
 
@@ -30,15 +34,41 @@ constexpr Rc5Frame kAlignSequence[] = {
     {31, 4, 1, 0},
 };
 
+void drawHeader() {
+    constexpr char title[] = "RC7150";
+    constexpr char version[] = FIRMWARE_VERSION;
+    const int width = M5.Display.width();
+    const int centerX = width / 2;
+    M5.Display.setTextSize(1);
+    const int titleWidth = M5.Display.textWidth(title);
+    const int versionWidth = M5.Display.textWidth(version);
+    const int gap = M5.Display.textWidth(" ");
+    const bool stacked = titleWidth + gap + versionWidth > width;
+
+    M5.Display.setTextColor(TFT_LIGHTGREY);
+    M5.Display.drawString(title, stacked ? centerX : centerX - (versionWidth + gap) / 2, 20);
+    M5.Display.setTextColor(TFT_DARKGREY);
+    if (versionWidth > width) {
+        // Font0 fits 22 characters per row on the 135 px display.
+        constexpr size_t split = (sizeof(version) - 1) / 2;
+        char firstLine[split + 1] = {};
+        memcpy(firstLine, version, split);
+        M5.Display.drawString(firstLine, centerX, 31);
+        M5.Display.drawString(version + split, centerX, 41);
+    } else if (stacked) {
+        M5.Display.drawString(version, centerX, 33);
+    } else {
+        M5.Display.drawString(version, centerX + (titleWidth + gap) / 2, 20);
+    }
+}
+
 void drawUi(bool sending) {
     const int centerX = M5.Display.width() / 2;
     const uint16_t statusColor = sending ? TFT_ORANGE : TFT_DARKGREEN;
 
     M5.Display.startWrite();
     M5.Display.fillScreen(TFT_BLACK);
-    M5.Display.setTextColor(TFT_LIGHTGREY);
-    M5.Display.setTextSize(1);
-    M5.Display.drawString("RC7150", centerX, 20);
+    drawHeader();
     M5.Display.setTextColor(TFT_WHITE);
     M5.Display.setTextSize(3);
     M5.Display.drawString("ALIGN", centerX, 62);
@@ -111,7 +141,7 @@ void setup() {
     IrSender.begin();
     drawUi(false);
     M5.Display.setBrightness(128);
-    Serial.println("M5StickC-RC7150: press Button A to send ALIGN.");
+    Serial.println("M5StickC-RC7150 " FIRMWARE_VERSION ": press Button A to send ALIGN.");
 }
 
 void loop() {
