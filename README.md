@@ -31,6 +31,7 @@ the installer for your model and select its serial port. Flashing replaces the
 installed firmware and may erase settings.
 
 [![Install for M5StickC Plus, Plus SE or Plus2](https://img.shields.io/badge/Install-M5StickC_Plus_series-E7352C?style=for-the-badge&logo=espressif)](https://espressif.github.io/esp-launchpad/minimal-launchpad/?flashConfigURL=https://nmur.github.io/M5StickC-RC7150/config.toml)
+
 [![Install for StickS3](https://img.shields.io/badge/Install-StickS3-E7352C?style=for-the-badge&logo=espressif)](https://espressif.github.io/esp-launchpad/minimal-launchpad/?flashConfigURL=https://nmur.github.io/M5StickC-RC7150/config-esp32s3.toml)
 
 To enter download mode on StickS3, hold the power button while connected to
