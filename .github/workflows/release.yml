@@ -1,0 +1,119 @@
+name: Firmware
+
+on:
+  pull_request:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+# Serialize release decisions through deployment, including retries of old jobs.
+# Each pull request run gets a separate group and cannot delay a release.
+concurrency:
+  group: firmware-${{ github.event_name == 'push' && 'releases' || github.run_id }}
+  queue: max
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: python -m pip install platformio==6.2.0
+      - name: Check release rules and packaging
+        run: |
+          test -z "$(git ls-files '*.bin')"
+          python -m unittest discover -s tests -v
+      - name: Build and verify merged firmware
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            python -m scripts.package_firmware --tag "$GITHUB_REF_NAME"
+          else
+            python -m scripts.package_firmware
+          fi
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push'
+        with:
+          name: firmware
+          path: .pio/release/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: firmware
+          path: .pio/release
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m scripts.release publish "$GITHUB_REF_NAME"
+
+  pages:
+    needs: publish
+    if: github.event_name == 'push' && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v6
+        id: config
+      - name: Verify the latest stable release and prepare Launchpad
+        id: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_URL: ${{ steps.config.outputs.base_url }}
+        run: python3 -m scripts.release pages "$GITHUB_REF_NAME" --base-url "$BASE_URL"
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.site.outputs.deploy == 'true'
+        with:
+          path: .pio/site
+          name: github-pages-${{ github.run_attempt }}
+      - uses: actions/deploy-pages@v5
+        if: steps.site.outputs.deploy == 'true'
+        id: deployment
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - name: Check public files and Launchpad access
+        if: steps.site.outputs.deploy == 'true'
+        env:
+          BASE_URL: ${{ steps.config.outputs.base_url }}
+        run: |
+          for file in config.toml firmware.bin; do
+            for attempt in {1..12}; do
+              if curl -fsS --max-time 20 -H 'Origin: https://espressif.github.io' \
+                  -D headers -o downloaded "$BASE_URL/$file?check=$GITHUB_RUN_ID-$attempt" &&
+                 grep -Eiq '^access-control-allow-origin: *(\*|https://espressif\.github\.io)[[:space:]]*$' headers &&
+                 cmp ".pio/site/$file" downloaded; then
+                break
+              fi
+              if [[ "$attempt" == 12 ]]; then
+                echo "::error::Could not verify $file on GitHub Pages"
+                exit 1
+              fi
+              sleep 10
+            done
+          done
