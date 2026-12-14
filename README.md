@@ -8,18 +8,18 @@ Just aim at the TV and press the A button to open Service Alignment Mode (SAM).
 
 <img src="docs/rc7150.jpg" width="200" alt="M5StickC Plus SE showing ALIGN ready to send with Button A">
 
-## Compatibility
+## Supported models
 
-All four supported models have a 135 × 240 display.
-
-| Model | Firmware |
-| --- | --- |
-| [M5StickC Plus](https://docs.m5stack.com/en/core/StickC-Plus), [Plus SE](https://docs.m5stack.com/en/core/StickC-Plus_SE) and [Plus2](https://docs.m5stack.com/en/core/StickC-Plus2) | ESP32 |
-| [StickS3](https://docs.m5stack.com/en/core/StickS3) | ESP32-S3 |
+[M5StickC Plus](https://docs.m5stack.com/en/core/StickC-Plus),
+[M5StickC Plus SE](https://docs.m5stack.com/en/core/StickC-Plus_SE),
+[M5StickC Plus2](https://docs.m5stack.com/en/core/StickC-Plus2) and
+[StickS3](https://docs.m5stack.com/en/core/StickS3).
 
 **StickS3 power** — The IR transmitter shares its 5 V supply with Grove and
 HAT. Use USB or the battery and leave the Grove and HAT EXT_5V outputs
 disconnected from external power. See [M5Stack’s power notes](https://docs.m5stack.com/en/core/StickS3).
+
+Other M5Stick/M5Stack models with built-in IR transmitters could be supported in the future, but the would need the UI adapted for their screen size and for testing to be carried out as well. If you have a device that you want supported, feel free to raise an issue.
 
 ## Installation
 
