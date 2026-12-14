@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install platformio==6.2.0
-      - name: Check release rules and packaging
+      - name: Check firmware, release rules and packaging
         run: |
           test -z "$(git ls-files '*.bin')"
           python -m unittest discover -s tests -v
@@ -102,7 +102,8 @@ jobs:
         env:
           BASE_URL: ${{ steps.config.outputs.base_url }}
         run: |
-          for file in config.toml firmware.bin; do
+          for path in .pio/site/*.toml .pio/site/*.bin; do
+            file=${path##*/}
             for attempt in {1..12}; do
               if curl -fsS --max-time 20 -H 'Origin: https://espressif.github.io' \
                   -D headers -o downloaded "$BASE_URL/$file?check=$GITHUB_RUN_ID-$attempt" &&
